@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prenatal genomic sequencing: ESHG and ISPD 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F0E4; --paper-2:#EAE3CF; --card:#FBF8EF;
+  --ink:#1E2528; --ink-2:#56605F; --rule:#CFC6AE; --grid:rgba(29,91,100,.07);
+  --accent:#1D5B64; --accent-soft:#D5E4E3; --mark:#F0CF6A;
+  --yes:#3D6B47; --yes-soft:#DDE8DA; --no:#9E3B34; --no-soft:#F1DCD6; --warn:#9A6414; --warn-soft:#F3E4C4;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+  --display:"Fraunces", Georgia, serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141819; --paper-2:#1E2426; --card:#1A1F21;
+    --ink:#ECE6D6; --ink-2:#A6A89E; --rule:#34403F; --grid:rgba(111,179,184,.06);
+    --accent:#7DBBC0; --accent-soft:#213638; --mark:#8C6F22;
+    --yes:#86B991; --yes-soft:#1F3024; --no:#E08A80; --no-soft:#3A2220; --warn:#E0AD62; --warn-soft:#3A2E1A;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141819; --paper-2:#1E2426; --card:#1A1F21;
+  --ink:#ECE6D6; --ink-2:#A6A89E; --rule:#34403F; --grid:rgba(111,179,184,.06);
+  --accent:#7DBBC0; --accent-soft:#213638; --mark:#8C6F22;
+  --yes:#86B991; --yes-soft:#1F3024; --no:#E08A80; --no-soft:#3A2220; --warn:#E0AD62; --warn-soft:#3A2E1A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:17px; line-height:1.55;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* header */
+.top{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:20;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);
+  display:flex; align-items:center; gap:10px; padding:10px 16px;
+}
+.top h1{font-family:var(--display);font-weight:600;font-size:17px;margin:0;line-height:1.2;flex:1;min-width:0}
+.top h1 small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink-2);letter-spacing:.01em}
+.iconbtn{background:none;border:1px solid var(--rule);border-radius:999px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;flex:none}
+.iconbtn svg{width:18px;height:18px}
+
+main{max-width:640px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+section.view{display:none}
+section.view.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.view.on{animation:none}*{scroll-behavior:auto!important}}
+
+h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.08;margin:6px 0 10px;letter-spacing:-.01em}
+h3{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.2;margin:28px 0 8px}
+p{margin:0 0 12px}
+.lede{font-size:18px;color:var(--ink)}
+.muted{color:var(--ink-2)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.hl{background:linear-gradient(transparent 55%, var(--mark) 55%);padding:0 2px}
+
+/* hero */
+.hero{padding:8px 0 4px}
+.hero .journal{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.hero h2{font-size:34px}
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.scope div{border:1px solid var(--rule);background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4}
+.scope b{display:block;font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--accent);margin-bottom:4px}
+.scope .out b{color:var(--no)}
+
+/* numbers ledger */
+.ledger{border-top:2px solid var(--ink);margin-top:8px}
+.ledger button{
+  display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:baseline;width:100%;
+  text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:12px 0;cursor:pointer
+}
+.ledger .n{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.ledger .t{font-size:16px;line-height:1.35}
+.ledger .why{grid-column:2;font-size:14.5px;color:var(--ink-2);display:none;margin-top:4px}
+.ledger button[aria-expanded="true"] .why{display:block}
+.ledger .src{font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+
+.cite{font-size:13.5px;color:var(--ink-2);border-left:3px solid var(--rule);padding:4px 0 4px 12px;margin:22px 0}
+.warnbox{background:var(--warn-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45;margin:14px 0}
+
+/* stepper checker */
+.qcard{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:12px 0}
+.qnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.qcard h4{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.25;margin:4px 0 12px}
+.qcard .hint{font-size:14.5px;color:var(--ink-2);margin:-6px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin:8px 0;cursor:pointer;font-size:16px;line-height:1.35;min-height:48px}
+.opt:active{background:var(--accent-soft)}
+.opt small{display:block;color:var(--ink-2);font-size:13.5px;margin-top:2px}
+.trail{list-style:none;padding:0;margin:0 0 6px}
+.trail li{font-size:14px;color:var(--ink-2);padding:6px 0;border-bottom:1px dashed var(--rule);display:flex;gap:8px}
+.trail li b{font-weight:500;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.verdict{border-radius:14px;padding:16px;margin:12px 0;border:1.5px solid}
+.verdict.yes{background:var(--yes-soft);border-color:var(--yes)}
+.verdict.no{background:var(--no-soft);border-color:var(--no)}
+.verdict.alt{background:var(--warn-soft);border-color:var(--warn)}
+.verdict .tag{font-family:var(--mono);font-size:12px}
+.verdict.yes .tag{color:var(--yes)} .verdict.no .tag{color:var(--no)} .verdict.alt .tag{color:var(--warn)}
+.verdict h4{font-family:var(--display);font-size:23px;font-weight:800;margin:4px 0 8px;line-height:1.15}
+.verdict ul{margin:8px 0 0;padding-left:20px}
+.verdict li{margin:6px 0;font-size:15.5px;line-height:1.45}
+.recref{font-family:var(--mono);font-size:11.5px;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap;color:var(--accent);background:none;cursor:pointer}
+
+/* pathway */
+.path{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.path::before{content:"";position:absolute;left:17px;top:8px;bottom:8px;width:2px;background:var(--rule)}
+.path li{position:relative;padding-left:48px;margin-bottom:10px}
+.path .dot{position:absolute;left:4px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);font-family:var(--mono);font-size:12px;display:grid;place-items:center;color:var(--accent)}
+.path .mdt .dot{background:var(--accent);color:var(--paper)}
+.path button.head{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer}
+.path .head b{font-family:var(--display);font-weight:600;font-size:17.5px;display:block;line-height:1.25}
+.path .head span{font-size:14px;color:var(--ink-2)}
+.path .body{display:none;padding:10px 4px 4px}
+.path li.open .body{display:block}
+.path li.open .head{border-color:var(--accent)}
+.path .body ul{margin:0;padding-left:18px}
+.path .body li{padding:0;margin:6px 0;font-size:15.5px;line-height:1.45}
+.path .body li::before{display:none}
+.legend{font-size:13.5px;color:var(--ink-2);display:flex;gap:14px;align-items:center;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);vertical-align:-1px;margin-right:4px}
+.legend i.f{background:var(--accent)}
+
+.seg{display:flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;margin:10px 0 12px}
+.seg button{flex:1;background:none;border:0;padding:8px 6px;font-size:14.5px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.scroller{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.mcard{flex:0 0 84%;scroll-snap-align:start;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px}
+.mcard h4{font-family:var(--display);font-size:19px;font-weight:600;margin:0 0 2px}
+.mcard .scope2{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.mcard dl{margin:0}
+.mcard dt{font-family:var(--mono);font-size:11.5px;margin-top:8px}
+.mcard dt.p{color:var(--yes)} .mcard dt.m{color:var(--no)}
+.mcard dd{margin:2px 0 0;font-size:15px;line-height:1.4}
+.swipe{font-size:13px;color:var(--ink-2);text-align:right}
+
+/* findings */
+.fgrid{display:grid;gap:8px}
+.fbtn{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px;cursor:pointer;font-size:15.5px;line-height:1.35}
+.fbtn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.fbtn .sw{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+.sw.yes{background:var(--yes)} .sw.no{background:var(--no)} .sw.alt{background:var(--warn)}
+#fout{scroll-margin-top:80px}
+.checklist label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15.5px;line-height:1.4;cursor:pointer}
+.checklist input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+.checklist label.req span::after{content:" (required)";font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+.meter{font-family:var(--mono);font-size:13px;padding:10px 12px;border-radius:10px;margin-top:10px}
+.gloss{display:grid;grid-template-columns:52px 1fr;gap:6px 12px;margin:10px 0}
+.gloss dt{font-family:var(--mono);font-weight:500;color:var(--accent);font-size:14px;padding-top:2px}
+.gloss dd{margin:0;font-size:15.5px;line-height:1.45;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+
+/* counsel */
+.ctabs{margin-top:4px}
+.progress{height:6px;background:var(--paper-2);border-radius:99px;overflow:hidden;margin:4px 0 2px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+
+/* recs */
+.search{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:0 -16px;padding-left:16px;padding-right:16px}
+.chip{flex:none;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.audit{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--paper-2);margin:6px 0}
+.audit i{display:block;height:100%}
+.audit .a1{background:var(--yes)} .audit .a2{background:var(--warn)} .audit .a3{background:var(--no)}
+.auditkey{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.rec{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;margin:10px 0;scroll-margin-top:80px}
+.rec.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--mark)}100%{box-shadow:0 0 0 0 transparent}}
+.rec header{display:flex;gap:10px;align-items:baseline}
+.rec .no{font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent);min-width:30px;font-variant-numeric:tabular-nums}
+.rec .th{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.rec p{margin:6px 0 0;font-size:16px;line-height:1.45}
+.rec ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.rec .st{display:flex;gap:6px;margin-top:10px}
+.rec .st button{flex:1;border:1px solid var(--rule);background:transparent;border-radius:8px;padding:6px 4px;font-size:13.5px;cursor:pointer;min-height:36px}
+.rec .st button[aria-pressed="true"][data-s="1"]{background:var(--yes);border-color:var(--yes);color:var(--paper)}
+.rec .st button[aria-pressed="true"][data-s="2"]{background:var(--warn);border-color:var(--warn);color:var(--paper)}
+.rec .st button[aria-pressed="true"][data-s="3"]{background:var(--no);border-color:var(--no);color:var(--paper)}
+.empty{text-align:center;color:var(--ink-2);padding:30px 0}
+textarea.export{width:100%;min-height:160px;font-family:var(--mono);font-size:12px;margin-top:10px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px}
+
+
+/* table 2 */
+.t2wrap{overflow-x:auto;margin:10px -16px 0;padding:0 16px;-webkit-overflow-scrolling:touch}
+table.t2{border-collapse:separate;border-spacing:0;font-size:14px;min-width:460px;width:100%}
+.t2 th,.t2 td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:center;vertical-align:middle}
+.t2 thead th{font-family:var(--mono);font-weight:500;font-size:11.5px;color:var(--ink-2);border-bottom:2px solid var(--ink)}
+.t2 tbody th{text-align:left;font-weight:500;position:sticky;left:0;background:var(--paper);min-width:118px;line-height:1.25;box-shadow:1px 0 0 var(--rule)}
+.t2 thead th:first-child{position:sticky;left:0;background:var(--paper);text-align:left}
+.t2 tbody tr{cursor:pointer}
+.t2 tbody tr.sel th,.t2 tbody tr.sel td{background:var(--accent-soft)}
+.ck{font-weight:600}.ck.y{color:var(--yes)}.ck.n{color:var(--ink-2);opacity:.6}.ck.l{color:var(--warn)}
+td .ck + small,.t2card .ck + small{display:block}
+.t2 td small{display:none}
+.stars{font-size:10px;letter-spacing:1px;color:var(--accent);white-space:nowrap}.stars i{font-style:normal;color:var(--rule)}
+.t2key{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink-2);margin:6px 0}
+.t2card{background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:14px;margin-top:8px}
+.t2card h4{font-family:var(--display);font-size:20px;font-weight:600;margin:0}
+.t2card .scope2{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin:2px 0 8px}
+.t2card dl{display:grid;grid-template-columns:1fr 1.2fr;gap:0;margin:0}
+.t2card dt,.t2card dd{margin:0;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:14.5px}
+.t2card dt{color:var(--ink-2)}
+.t2card dd small{font-size:13px;color:var(--ink-2)}
+/* table 4 */
+.qc details{border-bottom:1px solid var(--rule)}
+.qc summary{cursor:pointer;padding:11px 0;font-family:var(--display);font-weight:600;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.qc summary::-webkit-details-marker{display:none}
+.qc summary::after{content:"+";font-family:var(--mono);color:var(--accent)}
+.qc details[open] summary::after{content:"−"}
+.qc p{font-size:15.5px;line-height:1.45;margin:0 0 10px}
+.qc p.ex{font-family:var(--mono);font-size:12.5px;background:var(--accent-soft);border-radius:8px;padding:8px 10px}
+/* counsel groups */
+h4.cg{font-family:var(--display);font-weight:600;font-size:17px;margin:20px 0 0;color:var(--accent)}
+
+/* tab bar */
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:repeat(6,1fr);
+  padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));
+}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer;color:var(--ink-2);font-family:var(--mono);font-size:10.5px;min-height:50px;border-radius:10px}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs button[aria-selected="true"]{color:var(--accent)}
+nav.tabs button[aria-selected="true"] svg{stroke-width:2.2}
+@media (min-width:700px){nav.tabs{max-width:640px;margin:0 auto;left:0;right:0;border-left:1px solid var(--rule);border-right:1px solid var(--rule);border-radius:14px 14px 0 0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Prenatal genomic sequencing<small>ESHG and ISPD recommendations, 2026</small></h1>
+  <button class="iconbtn" id="themeBtn" aria-label="Change light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<main id="app"></main>
+<nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
+<script>
+(function(){
+"use strict";
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+var store = {
+  get: function(k, d){ try { var v = localStorage.getItem("pgs:"+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set: function(k, v){ try { localStorage.setItem("pgs:"+k, JSON.stringify(v)); } catch(e){} }
+};
+function rr(n){ return '<button class="recref" data-rec="'+n+'" aria-label="Open recommendation '+n+'">R'+n+'</button>'; }
+function rrs(arr){ return arr.map(rr).join(""); }
+
+/* ---------- DATA ---------- */
+var THEMES = [
+  {id:"elig", name:"Eligibility"},
+  {id:"lab", name:"Sample and lab"},
+  {id:"pheno", name:"Phenotype"},
+  {id:"gc", name:"Counselling and consent"},
+  {id:"mdt", name:"MDT"},
+  {id:"bio", name:"Bioinformatics and confirmation"},
+  {id:"rep", name:"Classification and reporting"},
+  {id:"find", name:"IF and SF policy"},
+  {id:"sys", name:"Reanalysis, quality, data"}
+];
+var RECS = [
+  {n:1, t:"elig", p:"Have a clear policy on who can get prenatal genomic sequencing. Eligible: an ongoing pregnancy with a major single anomaly or multisystem anomalies that suggest a genetic cause, or with an anomaly pattern that suggests recurrence of an undiagnosed familial condition."},
+  {n:2, t:"elig", p:"Do not use prenatal genomic sequencing as a screening test when the scan shows no anomaly."},
+  {n:3, t:"lab", p:"Test for maternal cell contamination before genomic sequencing."},
+  {n:4, t:"lab", p:"Tell referrers if the sequencing test includes CNV analysis, or if a parallel test is necessary. Genome-wide data detects CNVs and SVs better, so parallel CMA can be unnecessary."},
+  {n:5, t:"lab", p:"Test the direct sample when its quality and quantity are sufficient. Also set up a cell culture for confirmation or follow-up studies."},
+  {n:6, t:"lab", p:"Use trio testing as the preferred strategy: it gives a higher diagnostic yield and a shorter turnaround time. Do not use targeted sequencing, because it prevents future analysis."},
+  {n:7, t:"lab", p:"Laboratories must have clear sample specifications, acceptance criteria and sample-handling processes."},
+  {n:8, t:"pheno", p:"Base variant classification on the fetal phenotype."},
+  {n:9, t:"pheno", p:"Before you order trio testing, examine the parents, record their phenotypes and send this data to the variant interpretation team. Also collect sibling phenotypes and the parents' reproductive and pregnancy history."},
+  {n:10, t:"gc", p:"Give genetic counselling before and after the test. A healthcare professional with the correct training must give it."},
+  {n:11, t:"gc", p:"Counselling must support the couple's decisions, based on their needs and values. It must explain the test, its limits, the possible results, possible follow-up tests, which findings can be reported, and the effect on the pregnancy and family. Give formal written information."},
+  {n:12, t:"gc", p:"Get consent from both prospective parents where appropriate, as local law and professional guidance require. Use plain language and accessible formats (for example video or digital tools). Give clear information on data sharing, also with family members."},
+  {n:13, t:"mdt", p:"Use MDT working at three time points: pre-test, pre-reporting and post-test. The MDT:", sub:["Evaluates the result, sets the plan for pregnancy and fetal care if the pregnancy continues, and prepares the counselling.","Discusses unclear findings and the options for the couple.","Supports reporting and counselling of hot VUSs (see R20).","Supports reporting and counselling of incidental or additional findings, per national guidance and parental consent.","Gives ethical support and structured reflection on moral complexity."]},
+  {n:14, t:"bio", p:"Validate the bioinformatics workflow fully. Make sure that it is suitable for the disease, the test and the variant type."},
+  {n:15, t:"bio", p:"Check data quality at checkpoints through the full pipeline. Low-quality data at any step decreases the ability to interpret and report."},
+  {n:16, t:"bio", p:"Audit confirmed variants for each variant type to set the criteria for confirmatory testing. Before you report, confirm with a validated method that has sufficient sensitivity."},
+  {n:17, t:"rep", p:"Classify variants with internationally recognised guidelines, and cite these guidelines in the report."},
+  {n:18, t:"rep", p:"Report pathogenic and likely pathogenic variants that relate to the fetal phenotype as diagnostic. Show the key decision parameters in the report."},
+  {n:19, t:"rep", p:"If a clearly pathogenic variant causes a severe paediatric condition but does not relate to the fetal phenotype, discuss it at the MDT. Record the decision to report or not report."},
+  {n:20, t:"rep", p:"In selected cases, consider reporting a hot VUS. It must fit the mode of inheritance, the MDT must review and agree, and the parents' recorded preferences apply. Consider it when:", sub:["The gene matches a highly specific fetal phenotype.","The phenotype can start later in pregnancy or after birth.","A non-genetic confirmatory test can be available during pregnancy.","The disorder can be treatable, before birth or soon after birth, based on the result.","Segregation in more family members can change the classification."]},
+  {n:21, t:"bio", p:"For an apparently de novo variant, look at the parental sequencing reads manually. Low-level parental somatic mosaicism changes the recurrence risk."},
+  {n:22, t:"find", p:"The lab sequences parental DNA to help analyse and interpret the fetal variants."},
+  {n:23, t:"find", p:"Laboratories must have a policy for reporting incidental findings (IFs) in the fetus and the parents, per local, national and international rules. Where relevant, the test request must record if the parents consent to IF reporting."},
+  {n:24, t:"find", p:"Laboratories must state if they actively search for and report secondary findings (SFs) in the fetus and parents, and if this is clinical or research. Where relevant, the test request must record SF consent."},
+  {n:25, t:"rep", p:"The report must give the result clearly, with a tailored interpretation. Include the clinical question, the described phenotype, the technical details of the test, its limits and possible follow-up tests."},
+  {n:26, t:"sys", p:"Have clear reanalysis policies. Clinicians and families must understand what reanalysis can do. A phenotype that changes can cause a review of sequencing done earlier in pregnancy."},
+  {n:27, t:"sys", p:"Laboratories must have ISO 15189 accreditation (current version) or equivalent. They must do EQA or proficiency testing for fetal genomic sequencing at least once each year: lab procedures, interpretation and reporting."},
+  {n:28, t:"sys", p:"Share variant and phenotype data to help interpretation. Obey all applicable data protection laws."},
+  {n:29, t:"sys", p:"As sequencing technology and practice change, examine the ethical, legal and social effects at the same time."}
+];
+
+var NUMBERS = [
+  {n:"29", t:"Recommendations in the statement", w:"Approved by the ESHG and ISPD boards in June 2026 after membership consultation.", s:"Recommendations"},
+  {n:"~1%", t:"Diagnostic yield in fetuses without anomalies", w:"This yield, plus procedure risk and misinterpretation risk, is why sequencing is not recommended as a screen.", s:"Indications"},
+  {n:"47%", t:"Anomalous fetuses (suspected monogenic) with a causative de novo variant", w:"From one prenatal exome study. De novo variants are the main cause, so trio testing helps.", s:"Family structures"},
+  {n:"~10%", t:"Increase in yield from trio versus proband only", w:"Postnatal data. Trio testing also finds de novo variants, phases recessive variants and shortens turnaround time.", s:"Family structures"},
+  {n:"~5%", t:"Apparent de novo cases with low-level parental mosaicism", w:"Two studies: 4.4% and 5.7%. If present, recurrence risk can be as high as 50%.", s:"Mosaicism"},
+  {n:"68%", t:"Fetuses with a monogenic diagnosis that show typical features", w:"About one-third are atypical, so a narrow gene panel can miss the diagnosis.", s:"Analysis strategies"},
+  {n:"24%", t:"Causative variants that would be VUS if tested prenatally", w:"16 of 66 non-truncating, non-canonical-splice variants in a postnatal neurodevelopmental cohort, because the prenatal phenotype is not specific.", s:"Classification"},
+  {n:"3 wk", t:"Most common reported turnaround time", w:"Match the turnaround time to the gestational age at testing.", s:"Parallel testing"},
+  {n:"6.1%", t:"Incidental findings in prenatal exome for malformations", w:"One study (Fu et al.). Labs need an IF policy for fetus and parents.", s:"Non-diagnostic findings"},
+  {n:"0.5 d", t:"Genome library preparation, versus about 2 days for exome capture", w:"Amplification-free genome sequencing is faster to prepare and gives more uniform coverage, but costs more.", s:"Testing strategy"}
+];
+
+var PATH = [
+  {k:"Select the case", s:"Pre-test MDT", mdt:true, b:["Check the eligibility criteria (use the Check tab).","Fetal medicine specialist, laboratory geneticist, and clinical geneticist or genetic counsellor attend at minimum. Add others as necessary.","A genomic scientist can advise on the test strategy for the fetal indication.","Record the outcome and who makes the final decision."], r:[1,2,13]},
+  {k:"Collect the phenotypes", s:"Fetus, parents, siblings", b:["Describe the fetal phenotype in detail. Prenatal HPO terms are in development.","Examine the parents. The father is often not examined and can self-report as unaffected. This causes problems for segregation.","Record sibling phenotypes and the reproductive and pregnancy history. Send all data to the lab."], r:[8,9]},
+  {k:"Counsel and get consent", s:"Pre-test counselling", b:["A trained professional gives patient-centred counselling (see the Counsel tab).","Get consent from both parents where appropriate.","Record IF and SF consent choices on the test request, where relevant."], r:[10,11,12,23,24]},
+  {k:"Take the samples", s:"CVS or amniocentesis, plus parents", b:["Amniocytes test the fetus directly, but can give low DNA yield.","CVS tests the placenta. Confined placental mosaicism (CPM) is possible: dissect the mesenchymal core, or culture first if time permits.","CVS methylation can be incomplete, so epigenetic disorders have limits.","Parental samples: usually blood. Saliva is acceptable if the lab validated it."], r:[7]},
+  {k:"Do the first-line tests", s:"Rapid aneuploidy, MCC, CNV plan", b:["Do rapid aneuploidy testing (QF-PCR or FISH) before sequencing. It is fast and low cost.","Test for maternal cell contamination before sequencing.","Ask the lab if CNV analysis is in the sequencing test. If not, do CMA in parallel.","Start on the direct sample. Keep a culture for confirmation."], r:[3,4,5]},
+  {k:"Sequence", s:"Trio preferred", b:["Trio gives higher yield and shorter turnaround.","Duo or proband-only is an option when a biological parent is not available.","Do not use targeted sequencing. It stops future analysis.","Compare methods below."], r:[6]},
+  {k:"Analyse the data", s:"Bioinformatics pipeline", b:["Primary: signal to bases. Secondary: alignment and variant calling. Tertiary: annotation and filtering.","Check quality at each step. Set coverage and rejection thresholds for each test during validation.","Use local population data where the population is under-represented in public databases."], r:[14,15]},
+  {k:"Classify and confirm", s:"Pre-reporting MDT", mdt:true, b:["Use recognised guidelines (for example ACMG/AMP, ACGS, ACMG/ClinGen for CNVs). Keep CNV interpretation based on cytogenetic principles.","A second competent person reviews complex classifications.","Confirm variants below the lab's audited quality thresholds with an orthogonal method.","For apparent de novo variants, inspect the parental reads for mosaicism."], r:[16,17,21]},
+  {k:"Write the report", s:"Clear and unambiguous", b:["The family can get a copy. Write with this in mind.","State the scope, limits and the guidelines used.","Use identifiers that show which pregnancy the result is for.","Report parental results separately so they do not hide the fetal result."], r:[18,19,20,25]},
+  {k:"Counsel after the result", s:"Post-test MDT", mdt:true, b:["Give the immediate and long-term prognosis as a team.","Plan pregnancy and birth care, and fetal interventions if necessary.","Give unified information when uncertainty is high."], r:[10,13]},
+  {k:"Reanalyse", s:"After birth or later", b:["After birth, do a full phenotype examination. A reanalysis is a new referral.","A changing phenotype during pregnancy can also cause a review.","Offer a postnatal review of the prenatal result before it is used for a future prenatal or preimplantation test."], r:[26]}
+];
+
+var METHODS = {
+  test: [
+    {h:"Gene panel", sc:"Capture: coding regions of 1 to hundreds of genes", p:["Lower cost.","Fewer variants to interpret, less workload.","Fewer incidental findings."], m:["Panel content is not consistent and is hard to update.","Diagnostic yield can be lower than broader tests."]},
+    {h:"Clinical exome", sc:"Capture: coding regions of OMIM disease genes (~4,500 in Table 2; ~5,000 in the text)", p:["Covers the known disease genes.","Smaller data set than the full exome."], m:["Genes without a known disease link are not included.","Same capture limits as exome: non-coding regions and SV breakpoints."]},
+    {h:"Exome", sc:"Capture: nearly all ~20,000 protein-coding genes", p:["Most common method in a recent global survey.","High yield for SNVs and indels.","Some labs report CNV sensitivity similar to CMA (but not the same coverage)."], m:["Usually misses non-coding genes, deep intronic and promoter regions.","Cannot map SV breakpoints accurately."]},
+    {h:"Genome", sc:"Amplification-free: most of the genome", p:["More uniform and complete coverage, fewer capture and PCR artefacts.","Library preparation about 0.5 day, not 2 days.","Better SV detection. Parallel CMA can be unnecessary."], m:["Higher cost than capture methods.","Mitochondrial DNA is sequenced but not usually analysed prenatally."]}
+  ],
+  anal: [
+    {h:"Panel", sc:"Physical panel, or virtual panel applied to exome or genome data", p:["Calls variants that do not fit the expected inheritance.","No genes of uncertain significance are called.","Few incidental findings (depends on panel content).","Works for singletons and duos.","Physical panels have higher depth: better for single-exon CNVs and mosaic variants."], m:["Needs regular updates, and each update needs validation.","Can have gaps in genomic coverage.","Can miss atypical presentations: only ~68% of diagnosed fetuses show typical features."]},
+    {h:"Agnostic: inheritance filter", sc:"Keeps variants that fit the gene's inheritance pattern", p:["All sequenced regions are analysed.","No need to update or reanalyse."], m:["Does not keep variants that do not fit the expected inheritance.","Parental phenotyping is critical.","Highest chance of incidental findings.","Trios only."]},
+    {h:"Agnostic: phenotype filter", sc:"HPO terms and variant-prioritisation tools", p:["Few incidental findings.","No genes of uncertain significance are called."], m:["Can miss variants that do not fit the expected inheritance.","Needs reanalysis if the phenotype changes.","Prenatal phenotypes are poorly collated and often partial."]}
+  ],
+  lim: "All methods have limits. Imprinting disorders, short tandem repeat disorders, pseudogenes and mosaicism can be difficult or impossible to detect. In practice, labs often combine strategies, and consider fetal sex (X-linked genes) and AOH regions (imprinting or UPD)."
+};
+/* Table 2: y yes, n no, l limited; values are strings */
+var T2COLS = [["snv","SNV and indel"],["cnv","CNV (resolution)"],["bsv","Balanced SV"],["roh","ROH (resolution)"],["re","Repeat expansion"],["nc","Non-coding genes"],["cost","Cost"],["chal","Challenging variants"],["thr","Throughput"],["kit","Kit"],["dep","Typical depth"]];
+var T2 = [
+  {m:"Karyotype", reg:"Genome", snv:"n", cnv:"y|5–10 Mb", bsv:"y|5–10 Mb", roh:"n", re:"n", nc:"y", cost:2, chal:2, thr:"Low", kit:"Off-shelf", dep:"n/a"},
+  {m:"Chromosomal microarray", reg:"Genome (probe dependent)", snv:"n", cnv:"y|25–100 kb", bsv:"n", roh:"y|2–10 Mb", re:"n", nc:"l|Probe dependent", cost:1, chal:2, thr:"High", kit:"Off-shelf", dep:"n/a"},
+  {m:"Gene panel", reg:"Exons and flanking introns, 1 to 100s of genes", snv:"l|Panel only", cnv:"l|Panel only", bsv:"n", roh:"n", re:"n", nc:"l|Some, if in panel", cost:1, chal:1, thr:"High", kit:"Custom", dep:"100X"},
+  {m:"Clinical exome", reg:"Exons and flanking introns, ~4,500 genes", snv:"l|Capture only", cnv:"l|Capture only", bsv:"n", roh:"n", re:"n", nc:"l|Some, if an OMIM disease gene", cost:2, chal:2, thr:"High", kit:"Off-shelf", dep:"100X"},
+  {m:"Exome", reg:"Exons and flanking introns, ~20,000 genes", snv:"l|Exome only", cnv:"l|Exome only", bsv:"n", roh:"l|Exome regions only", re:"n", nc:"n", cost:3, chal:3, thr:"High", kit:"Off-shelf", dep:"100X"},
+  {m:"Low-pass genome", reg:"~95% of genome", snv:"n", cnv:"y|50 kb", bsv:"n", roh:"y|5 Mb", re:"n", nc:"y", cost:1, chal:2, thr:"High", kit:"Off-shelf", dep:"0.25X"},
+  {m:"Mate-pair", reg:"~95% of genome", snv:"n", cnv:"y|50 kb", bsv:"y|Not Robertsonian", roh:"y|5 Mb", re:"n", nc:"y", cost:2, chal:3, thr:"High", kit:"Custom", dep:"4X"},
+  {m:"Genome", reg:"~95% of genome", snv:"y", cnv:"y|500 bp", bsv:"y|Not Robertsonian", roh:"y|1 Mb", re:"l|Limited", nc:"y", cost:4, chal:4, thr:"Moderate", kit:"Off-shelf", dep:"30X"},
+  {m:"Optical genome mapping", reg:"~100% of genome", snv:"n", cnv:"y|500 bp", bsv:"y|Not Robertsonian", roh:"y", re:"y", nc:"y", cost:3, chal:3, thr:"Low", kit:"Off-shelf", dep:"n/a"},
+  {m:"Long-read", reg:"~100% of genome", snv:"y", cnv:"y|50 bp", bsv:"y|Not Robertsonian", roh:"y", re:"y", nc:"y", cost:5, chal:5, thr:"Moderate", kit:"Off-shelf", dep:"30X"}
+];
+/* Table 4 */
+var QC = [
+  {k:"Sequencing quality", v:"Validate a rejection threshold for each test, for example the amount of data at Q30 or higher.", ex:"Genome example: reject a sample with less than 80 Gb of Q30 data."},
+  {k:"PCR duplicates", v:"Where the method permits (genome, hybrid capture), remove duplicates from coverage calculations. Mark or remove them for downstream analysis."},
+  {k:"Completeness of coverage", v:"Set a minimum fraction of target bases covered at an agreed depth. Thresholds reflect the known biases of the method.", ex:"Genome example: 95% of bases at 15x or more."},
+  {k:"Average coverage", v:"Set a minimum mean depth of high-quality bases across the target. The recommended target is more than 30x. Lower is acceptable for some tests, for example low-pass genome for CNVs."},
+  {k:"Sample contamination", v:"Validate the tool with synthetic samples spiked with reads from another sample.", ex:"Repeat sequencing if contamination is more than 3%."},
+  {k:"Maternal cell contamination", v:"For each test, find the MCC level that compromises results. Reject samples above it."},
+  {k:"Sample identity", v:"Compare sex-chromosome ploidy with the reported sex; investigate a mismatch as a possible swap. In a trio or duo, compare relatedness with the pedigree."},
+  {k:"Alignment and variant calling", v:"Validate thresholds for reporting, for example VAF, for each test. Use orthogonal confirmation for low mapping quality or difficult-to-align regions. Validate each variant type with known variants to find sensitivity, specificity and limits."},
+  {k:"Annotation sources", v:"Check annotation software for updates at least once each year. Add the latest version after validation."},
+  {k:"Population frequency", v:"Use gnomAD as the gold standard, plus in-house data if the numbers give sufficient power. Use DGV for population CNVs and SVs.", ex:"Recommended filter threshold: 0.01, or lower if the inheritance permits."},
+  {k:"Public variant databases", v:"Review them to rescue P/LP variants, with ClinVar as a minimum.", ex:"Hard-filter as benign only with 2-star evidence or more (multiple submitters, no conflicts)."},
+  {k:"Inclusion list", v:"Keep an updated list of common disease variants and in-house P/LP variants to rescue them from hard filters (for example low-penetrance variants above the frequency threshold). Do not hard-filter on in-house LB or VUS classifications; you can flag them."},
+  {k:"CNV and SV neighbours", v:"You can consider nearby genes. Do not report them unless other omics data (for example RNA) or published functional evidence supports it."},
+  {k:"In-silico tools", v:"Use predictors and prioritisation tools as aids only. Do not use them alone for hard filtering or in place of expert classification."},
+  {k:"Virtual gene panels", v:"Keep panels evidence-based. Review them each year."},
+  {k:"Validation", v:"Validate new tests and large changes against the current standard of care. Use clinical samples where possible, plus Genome in a Bottle reference sets and in-silico data to cover all variant types and regions."},
+  {k:"Report content (minimum)", v:"1. Sequencing parameters. 2. Variant types, detection methods and regions covered. 3. Filtering done. 4. Annotation sources. 5. Sensitivity, specificity and limit of detection for each variant type."}
+];
+
+var FINDINGS = [
+  {id:"plp", c:"yes", l:"P/LP variant that fits the fetal phenotype and inheritance", v:"Report as diagnostic", b:["Report it diagnostically. Show the key decision parameters.","Cite the classification guidelines on the report.","Confirm first if the variant is below the lab's audited quality thresholds."], r:[17,18,16]},
+  {id:"sev", c:"alt", l:"Clearly pathogenic, severe paediatric condition, not related to the phenotype", v:"Discuss at MDT", b:["The MDT decides to report or not, and records the decision.","ISPD: fetal IFs only for highly penetrant genes that cause moderate to severe childhood neurodevelopmental, intellectual disability or metabolic disorders.","Check the parents' IF consent."], r:[19,23]},
+  {id:"hot", c:"alt", l:"VUS in a gene that strongly matches the phenotype (hot VUS)", v:"Consider only with MDT agreement", b:["Use the checklist below.","Evaluate phenotype compatibility and specificity, and family phenotype data."], r:[20], hot:true},
+  {id:"vus", c:"no", l:"Other VUS", v:"Do not report, as a rule", b:["As a rule, report only P/LP variants related to the phenotype and compatible with inheritance.","Postnatal reanalysis with full phenotype can reclassify it."], r:[18,26]},
+  {id:"car", c:"no", l:"Fetal carrier status unrelated to the indication", v:"Do not report", b:["ACMG: do not report fetal carrier status for autosomal recessive disorders, or for X-linked disorders in females.","This protects the future child's right not to know."], r:[23]},
+  {id:"adult", c:"no", l:"Finding with no known fetal or childhood phenotype (for example adult onset)", v:"Do not report", b:["ACMG: do not report IFs without a known fetal or childhood phenotype.","Labelling the future child can harm its right to an open future."], r:[23]},
+  {id:"cvs", c:"alt", l:"Mosaic P/LP variant found in CVS", v:"Confirm on amniocytes", b:["Placental cells can carry postzygotic variants that the fetus does not have.","Confirm on amniocytes, the gold standard for the fetal genotype.","If it does not fit the phenotype, it can be an IF."], r:[16]},
+  {id:"dn", c:"alt", l:"Apparently de novo variant", v:"Inspect parental reads", b:["VAF filters can hide low-level parental somatic mosaicism (~5% of de novo cases).","If mosaicism is present, recurrence risk can be up to 50%.","Consider putting parental read depth at that position in the report.","If no somatic mosaicism, still consider gonadal mosaicism for recurrence."], r:[21]},
+  {id:"vaf", c:"alt", l:"Low VAF, large indel, or pseudogene region", v:"Confirm with a suitable method", b:["Low VAF can be mosaicism, CPM, MCC or a false call.","Sanger sensitivity is limited to about 10% VAF. For mosaicism use digital PCR or amplicon NGS.","CNVs: qPCR, dPCR, CMA or MLPA, based on size. Balanced SVs can need bespoke breakpoint PCR."], r:[16]},
+  {id:"par", c:"alt", l:"Parental incidental or reproduction-related finding", v:"Report separately, with consent", b:["Each parent gives separate consent for parental IFs.","Parental sequencing is to help interpret the fetal result. It is not a full parental analysis.","Report parental results separately from the fetal result."], r:[22,23,25]},
+  {id:"sf", c:"no", l:"Secondary findings (active search of a gene list)", v:"Not standard of care (ESHG)", b:["ESHG: an active SF search is a form of screening. Use it only in a research or pilot setting with proper consent.","Practice differs: France prohibits SF search; ACMG permits SF reporting with parental opt-out.","The lab must state its policy and the request must record consent."], r:[24]}
+];
+var HOT = [
+  {t:"The variant fits the mode of inheritance", req:true},
+  {t:"The MDT reviewed it and agrees (recorded)", req:true},
+  {t:"Reporting fits the parents' recorded preferences", req:true},
+  {t:"The gene matches a highly specific fetal phenotype"},
+  {t:"The phenotype can start later in pregnancy or after birth"},
+  {t:"A non-genetic confirmatory test can be available in pregnancy (for example enzyme test in amniocytes)"},
+  {t:"The disorder can be treated before birth or soon after birth"},
+  {t:"Segregation in more relatives can change the classification"}
+];
+
+/* Table 1, paraphrased. sc = post-test scenario */
+var COUNSEL = {
+  pre: [
+    {g:"What will be tested", i:["Name the tissue (CVS, amniotic fluid, cordocentesis) and related steps: direct or cultured sample, MCC check, DNA quality check.","Explain that poor DNA quality can affect results, for example CNV reliability."]},
+    {g:"How it will be analysed", i:["Say if the lab does a panel, exome or genome, and if it analyses all genes or a virtual panel for fetal anomalies.","Say if a chromosome test runs in parallel, where appropriate."]},
+    {g:"Who is tested", i:["Explain trio, duo or singleton testing, and the limits of proband-only testing.","For a trio, explain why the parents' phenotypes are important."]},
+    {g:"Sample and data retention", i:["Explain how long samples and data are kept, where, and under which law."]},
+    {g:"Time to result", i:["Give an estimated time to the result."]},
+    {g:"Diagnostic yield", i:["Discuss the chance of a monogenic diagnosis for these fetal findings.","Explain the possible results: diagnosis confirmed or excluded, no phenotype-related variant, or inconclusive."]},
+    {g:"Consequences of testing", i:["Discuss that the child can have a severe condition, and the options, including local termination law and costs to the couple.","Support discussion of options after an uncertain or no-diagnosis result."]},
+    {g:"Expected variant classes", i:["Explain that the lab reports P and LP variants, and in some cases VUSs."]},
+    {g:"Uncertainty and further studies", i:["Explain uncertainty in classification and outcome, for example incomplete penetrance or a poor phenotype match.","Explain that more studies can be necessary, and that interpretation can change over time."]},
+    {g:"Family cooperation", i:["Explain that relatives can be asked to give samples for segregation.","Explore family dynamics and barriers to communication."]},
+    {g:"Technology limits", i:["Explain which variant types the method cannot detect."]},
+    {g:"Categories of reported findings", i:["Discuss diagnostic, incidental, secondary (where appropriate) and reproduction-related findings, for fetus and parents.","Get informed consent for each category. Each person can opt in or out."]},
+    {g:"Parental disorders", i:["Explain that the test can find an undiagnosed condition in a parent, with or without symptoms."]},
+    {g:"Unexpected situations", i:["Explain that the test can show misattributed paternity, a sample mix-up in assisted reproduction, or consanguinity."]},
+    {g:"Research and reanalysis consent", i:["If appropriate, get consent for future reanalysis and research, especially if research funds the test."]},
+    {g:"Data sharing", i:["Explain that variants and limited clinical data can go to databases, presentations or publications. Get and record consent.","Explain that P/LP results can be used for the healthcare of family members."]},
+    {g:"Also from the text", i:["Make clear that the test is voluntary.","Discuss possible discrimination and legal effects, which change with jurisdiction.","Explain why some findings are not reported: the future child's right not to know.","Give balanced written or digital information and decision aids. Consider culture, language and family influence.","Refer for psychological support when necessary."]}
+  ],
+  post: [
+    {g:"Responsibility", sc:"all", i:["The professional who gave pre-test counselling and got consent also gives post-test counselling.","All counsellors have specific training, show competence, and do continuing education."]},
+    {g:"Genetic cause found", sc:"found", i:["Explain the prognosis and pregnancy options, including termination or continuation.","Recommend more fetal phenotyping if necessary.","Advise on available in-utero treatment.","Recommend labour and postnatal care, if relevant.","Discuss recurrence risk and reproductive options, including gonadal mosaicism for a de novo variant.","Discuss effects for relatives (cascade testing)."]},
+    {g:"Inconclusive result", sc:"inconc", i:["Suggest more genetic tests if relevant, for example methylation.","Suggest non-genetic tests if relevant, for example biochemical or enzyme tests in amniotic fluid, or postmortem sampling.","Consider functional studies, for example mRNA splicing tests. Discuss the timeline.","Recommend more fetal imaging and follow-up, if relevant.","Recommend segregation testing in relatives, if relevant."]},
+    {g:"Genetic cause not found", sc:"none", i:["Discuss non-genetic causes, if applicable.","Explain possible reasons: variant type not covered, gene not yet linked to disease, VUS not reported, incomplete prenatal phenotype, non-penetrance.","Explain reanalysis if new features develop: reclassification, better technology and pipelines, new gene discoveries.","Discuss pregnancy options, and more imaging and follow-up, if relevant.","Offer a postnatal review of the result before it is used for a future prenatal or preimplantation test."]},
+    {g:"Incidental or secondary findings", sc:"ifsf", i:["Refer to the relevant specialists.","Support sharing with relatives. Discuss recurrence risk, reproductive options and care of the ongoing pregnancy."]}
+  ]
+};
+var SCEN = [["all","All results"],["found","Cause found"],["inconc","Inconclusive"],["none","Not found"],["ifsf","IF or SF"]];
+
+/* ---------- ELIGIBILITY TREE ---------- */
+var Q = {
+  fam: {q:"Does the family have a known pathogenic variant for a specific monogenic disorder?", h:"The couple has a high risk for one known disorder.", o:[
+    {l:"Yes", go:"R_single"},
+    {l:"No", go:"scan"}]},
+  scan: {q:"What does the fetal scan show now?", o:[
+    {l:"A major single anomaly", s:"That suggests a genetic cause", tag:"a", go:"cyto"},
+    {l:"Anomalies in more than one organ system", s:"That suggest a genetic cause", tag:"a", go:"cyto"},
+    {l:"A pattern of minor anomalies", s:"That strongly suggests a single-gene disorder", tag:"c", go:"cyto"},
+    {l:"Only an isolated finding", s:"For example increased NT, poly- or oligohydramnios, growth restriction", iso:true, go:"hist"},
+    {l:"No anomaly", go:"hist", none:true}]},
+  hist: {q:"Is there a relevant family history?", o:[
+    {l:"A previous undiagnosed fetus or child had similar anomalies, and similar anomalies (major or minor) show now", s:"Karyotype or CMA gave no diagnosis", tag:"b", go:"cyto"},
+    {l:"Recurrent stillbirths of unknown cause, and this fetus has the recurrent anomaly pattern", s:"After karyotype and/or CMA", tag:"d", go:"cyto"},
+    {l:"None of these", go:"R_no"}]},
+  cyto: {q:"What is the status of rapid aneuploidy, karyotype or CMA?", o:[
+    {l:"Done, and it gave a diagnosis", go:"R_explained"},
+    {l:"Done, and it gave no diagnosis", go:"samp"},
+    {l:"Not done yet", flag:"first", go:"samp"}]},
+  samp: {q:"Which fetal sample is available?", o:[
+    {l:"Amniocentesis", go:"par"},
+    {l:"Chorionic villus sample (CVS)", flag:"cvs", go:"par"},
+    {l:"No fetal sample", go:"R_nofetal"}]},
+  par: {q:"Which biological parents can give a sample?", o:[
+    {l:"Both parents", go:"R_trio"},
+    {l:"One parent", flag:"duo", go:"R_eligible"},
+    {l:"Neither parent", flag:"solo", go:"R_eligible"}]}
+};
+var TAGTEXT = {
+  a:"Indication (a): major single or multisystem anomaly that suggests a genetic cause.",
+  b:"Indication (b): recurrence of anomalies after a previous undiagnosed affected fetus or child.",
+  c:"Indication (c): a minor-anomaly pattern that strongly suggests a single-gene disorder (selected scenarios only).",
+  d:"Indication (d): recurrent unexplained stillbirths with a recurrent anomaly pattern."
+};
+
+/* ---------- RENDER: TABS ---------- */
+var ICONS = {
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+  path:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M8 5h4a4 4 0 0 1 4 4v1M8 19h4a4 4 0 0 0 4-4v-1"/>',
+  report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  counsel:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  recs:'<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>'
+};
+var TABS = [["home","Home"],["check","Check"],["path","Path"],["report","Report"],["counsel","Counsel"],["recs","Recs"]];
+var app = $("#app"), tabs = $("#tabs");
+tabs.innerHTML = TABS.map(function(t){
+  return '<button role="tab" id="tab-'+t[0]+'" aria-controls="v-'+t[0]+'" aria-selected="false" data-tab="'+t[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICONS[t[0]]+'</svg>'+t[1]+'</button>';
+}).join("");
+app.innerHTML = TABS.map(function(t){ return '<section class="view" role="tabpanel" id="v-'+t[0]+'" aria-labelledby="tab-'+t[0]+'"></section>'; }).join("");
+
+function show(id, noScroll){
+  $$("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab===id ? "true":"false"); });
+  $$("section.view").forEach(function(s){ s.classList.toggle("on", s.id==="v-"+id); });
+  store.set("tab", id);
+  if(!noScroll) window.scrollTo(0,0);
+}
+tabs.addEventListener("click", function(e){ var b = e.target.closest("button[data-tab]"); if(b) show(b.dataset.tab); });
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  var v = $("#v-home");
+  v.innerHTML =
+    '<div class="hero"><div class="journal">Eur J Hum Genet, 16 Sep 2026. Policy, open access</div>'+
+    '<h2>Global recommendations for diagnostic genomic sequencing in pregnancy</h2>'+
+    '<p class="lede">The ESHG and ISPD give a joint framework to deliver prenatal exome and genome sequencing. The aim: <span class="hl">decrease harm and increase the benefit of a diagnosis.</span></p>'+
+    '<p class="muted">Use it to set up a service, or to do a gap analysis of a current service.</p></div>'+
+    '<div class="scope"><div><b>In scope</b>Diagnostic testing on invasive samples (CVS, amniocentesis). Short-read exome or genome sequencing.</div>'+
+    '<div class="out"><b>Out of scope</b>Non-invasive exome screening. Research use.</div></div>'+
+    '<h3>Key numbers</h3><p class="muted" style="font-size:15px">Tap a line to see why it matters.</p>'+
+    '<div class="ledger">'+NUMBERS.map(function(x,i){
+      return '<button aria-expanded="false" data-i="'+i+'"><span class="n">'+esc(x.n)+'</span><span class="t">'+esc(x.t)+'</span><span class="why">'+esc(x.w)+'<br><span class="src">Section: '+esc(x.s)+'</span></span></button>';
+    }).join("")+'</div>'+
+    '<h3>Where to start</h3>'+
+    '<div class="row"><button class="btn" data-go="check">Check eligibility</button><button class="btn ghost" data-go="recs">Audit the 29 recommendations</button></div>'+
+    '<p class="cite">Deans ZC, Basel Salmon L, Choy KW, et al., Forzano F, Chandler NJ. Global recommendations for the use of diagnostic genomic sequencing in the prenatal setting on behalf of the ESHG and ISPD. <i>Eur J Hum Genet</i> (2026). <a href="https://doi.org/10.1038/s41431-026-02217-4" target="_blank" rel="noopener">doi:10.1038/s41431-026-02217-4</a>. Also published in <i>Prenatal Diagnosis</i>: <a href="https://doi.org/10.1002/pd.70248" target="_blank" rel="noopener">doi:10.1002/pd.70248</a>.<br><br>This app is a paraphrased study summary for personal, non-commercial education. It does not replace the full paper, local policy or clinical judgement. The paper has a CC BY-NC-ND 4.0 licence, which does not permit sharing adapted material. Share the original paper, not this app.</p>';
+  v.addEventListener("click", function(e){
+    var b = e.target.closest(".ledger button");
+    if(b){ b.setAttribute("aria-expanded", b.getAttribute("aria-expanded")==="true" ? "false":"true"); return; }
+    var g = e.target.closest("[data-go]"); if(g) show(g.dataset.go);
+  });
+}
+
+/* ---------- CHECK ---------- */
+var trail = [];
+function renderCheck(){
+  var v = $("#v-check");
+  var html = '<h2>Is sequencing indicated?</h2><p class="muted">Answer each question. The result shows the basis and next steps.</p>';
+  if(trail.length){
+    html += '<ul class="trail">'+trail.map(function(t){ return '<li><span>'+esc(Q[t.q].q)+'</span></li><li style="border-bottom:1px solid var(--rule);padding-top:0"><b>'+esc(t.l)+'</b></li>'; }).join("")+'</ul>';
+  }
+  var cur = trail.length ? trail[trail.length-1].go : "fam";
+  if(cur.indexOf("R_")===0){
+    html += renderVerdict(cur);
+  } else {
+    var q = Q[cur];
+    html += '<div class="qcard"><div class="qnum">Question '+(trail.length+1)+'</div><h4>'+esc(q.q)+'</h4>'+(q.h?'<p class="hint">'+esc(q.h)+'</p>':'')+
+      q.o.map(function(o,i){ return '<button class="opt" data-o="'+i+'">'+esc(o.l)+(o.s?'<small>'+esc(o.s)+'</small>':'')+'</button>'; }).join("")+'</div>';
+  }
+  if(trail.length) html += '<div class="row"><button class="btn ghost" data-act="back">Back one step</button><button class="btn ghost" data-act="reset">Start again</button></div>';
+  v.innerHTML = html;
+}
+function has(key, val){ return trail.some(function(t){ return t[key]===val || (key==="flag" && t.flag===val); }); }
+function renderVerdict(r){
+  var tag = null, iso=false, none=false;
+  trail.forEach(function(t){ if(t.tag) tag=t.tag; if(t.iso) iso=true; if(t.none) none=true; });
+  var out;
+  if(r==="R_single"){
+    out = {c:"alt", tg:"Different test", h:"Use a single-gene test", li:["For a couple at high risk of one specific monogenic disorder, do a targeted single-gene test, not a wider genomic analysis."], r:[1]};
+  } else if(r==="R_no"){
+    out = none ? {c:"no", tg:"Not recommended", h:"Do not sequence as a screen", li:["There is no scan anomaly. Sequencing here is screening.","Yield in fetuses without anomalies is about 1%. Procedure harm and misinterpretation risk are larger than the benefit.","Continue standard care. Rescan if the clinical picture changes."], r:[2]}
+      : {c:"no", tg:"Insufficient evidence", h:"Sequencing is not recommended now", li:["An isolated finding (for example increased NT, poly- or oligohydramnios, or growth restriction) does not have enough evidence for genomic sequencing.","Monitor with repeat scans. The phenotype can change, and a new anomaly can make the pregnancy eligible."], r:[1,2]};
+  } else if(r==="R_explained"){
+    out = {c:"alt", tg:"Explained", h:"First-line tests explain the phenotype", li:["Sequencing is for anomalies beyond what karyotype or CMA explains.","If the phenotype is only partly explained, discuss further testing at the MDT."], r:[13]};
+  } else if(r==="R_nofetal"){
+    out = {c:"alt", tg:"Alternative route", h:"Test the family, not the fetus", li:["Best option: sequence stored tissue from a previous affected fetus or child.","Else: sequence both biological parents to look for shared carrier status for autosomal recessive variants that can explain the phenotype.","Explain the limits: this cannot find de novo or dominant causes in the fetus."], r:[1,22]};
+  } else {
+    var li = [];
+    if(tag) li.push(TAGTEXT[tag]);
+    if(has("flag","first")) li.push("Do rapid aneuploidy testing (QF-PCR or FISH) first. Ask the lab if CNV analysis is in the sequencing test; if not, do CMA in parallel.");
+    li.push("Test for maternal cell contamination before sequencing.");
+    if(r==="R_trio") li.push("Use trio sequencing: higher yield and shorter turnaround.");
+    if(has("flag","duo")) li.push("Use duo sequencing. Take care with inherited variants and phasing of recessive variants.");
+    if(has("flag","solo")) li.push("Use proband-only sequencing. Expect more variants to follow up and a longer path to segregation.");
+    if(has("flag","cvs")) li.push("CVS: minimise confined placental mosaicism (dissect the mesenchymal core or culture). Confirm mosaic P/LP variants on amniocytes.");
+    li.push("Start on the direct sample. Keep a cell culture for confirmation.");
+    li.push("Examine the parents and record family phenotypes before you order the test.");
+    li.push("Give pre-test counselling and get consent, including IF and SF choices.");
+    li.push("Discuss the case at a pre-test MDT.");
+    out = {c:"yes", tg: tag==="c" ? "Eligible (selected scenario)" : "Eligible", h: r==="R_trio" ? "Offer trio genomic sequencing" : "Offer genomic sequencing", li:li, r:[1,3,4,5,6,9,10,13]};
+  }
+  return '<div class="verdict '+out.c+'" role="status"><div class="tag">'+esc(out.tg)+'</div><h4>'+esc(out.h)+'</h4><ul>'+out.li.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul><div style="margin-top:10px">'+rrs(out.r)+'</div></div>';
+}
+$("#v-check").addEventListener("click", function(e){
+  var o = e.target.closest(".opt");
+  if(o){
+    var cur = trail.length ? trail[trail.length-1].go : "fam";
+    var opt = Q[cur].o[+o.dataset.o];
+    trail.push({q:cur, l:opt.l, go:opt.go, tag:opt.tag, flag:opt.flag, iso:opt.iso, none:opt.none});
+    renderCheck(); return;
+  }
+  var a = e.target.closest("[data-act]");
+  if(a){ if(a.dataset.act==="back") trail.pop(); else trail = []; renderCheck(); }
+});
+
+/* ---------- PATH ---------- */
+var mMode = "test", t2Sel = 7;
+function mark(v){
+  var p = String(v).split("|"), k = p[0], note = p[1]||"";
+  var sym = k==="y" ? '<span class="ck y" aria-label="Yes">✓</span>' : k==="n" ? '<span class="ck n" aria-label="No">✗</span>' : k==="l" ? '<span class="ck l" aria-label="Limited">◐</span>' : esc(k);
+  return sym + (note ? '<small>'+esc(note)+'</small>' : '');
+}
+function stars(n){ return '<span class="stars" aria-label="'+n+' of 5">'+"●●●●●".slice(0,n)+'<i>'+"●●●●●".slice(n)+'</i></span>'; }
+function t2cell(r,c){ return (c==="cost"||c==="chal") ? stars(r[c]) : (c==="thr"||c==="kit"||c==="dep") ? esc(r[c]) : mark(r[c]); }
+function renderPath(){
+  var v = $("#v-path");
+  var r = T2[t2Sel];
+  v.innerHTML = '<h2>The testing pathway</h2><p class="muted">Tap a step to open it.</p>'+
+    '<div class="legend"><span><i class="f"></i>MDT time point</span><span><i></i>Other step</span></div>'+
+    '<ol class="path">'+PATH.map(function(s,i){
+      return '<li class="'+(s.mdt?'mdt':'')+'"><span class="dot">'+(i+1)+'</span><button class="head" aria-expanded="false" data-i="'+i+'"><b>'+esc(s.k)+'</b><span>'+esc(s.s)+'</span></button><div class="body"><ul>'+s.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul><div style="margin-top:6px">'+rrs(s.r)+'</div></div></li>';
+    }).join("")+'</ol>'+
+    '<h3 id="methods">What each method detects</h3><p class="muted" style="font-size:15px">From Table 2. Tap a method to see all its details. Values depend on the platform and tools.</p>'+
+    '<div class="t2wrap"><table class="t2"><thead><tr><th scope="col">Method</th><th scope="col">SNV/ indel</th><th scope="col">CNV</th><th scope="col">Bal. SV</th><th scope="col">ROH</th><th scope="col">RE</th><th scope="col">Cost</th></tr></thead><tbody>'+
+    T2.map(function(x,i){ return '<tr class="'+(i===t2Sel?'sel':'')+'" data-t2="'+i+'" tabindex="0"><th scope="row">'+esc(x.m)+'</th><td>'+mark(x.snv.split("|")[0])+'</td><td>'+mark(x.cnv.split("|")[0])+'</td><td>'+mark(x.bsv.split("|")[0])+'</td><td>'+mark(x.roh.split("|")[0])+'</td><td>'+mark(x.re.split("|")[0])+'</td><td>'+stars(x.cost)+'</td></tr>'; }).join("")+
+    '</tbody></table></div><div class="t2key mono">✓ yes · ◐ limited · ✗ no · ● scale 1 to 5</div>'.replace(/ · /g,"   ")+
+    '<article class="t2card" aria-live="polite"><h4>'+esc(r.m)+'</h4><div class="scope2">'+esc(r.reg)+'</div><dl>'+T2COLS.map(function(c){ return '<dt>'+esc(c[1])+'</dt><dd>'+t2cell(r,c[0])+'</dd>'; }).join("")+'</dl><p class="muted" style="font-size:13.5px;margin:8px 0 0">Challenging variants: VUSs, genes of uncertain significance, and incidental findings.</p></article>'+
+    '<h3>Compare sequencing and filtering</h3>'+
+    '<div class="seg" role="group" aria-label="Method type"><button data-m="test" aria-pressed="'+(mMode==="test")+'">What is sequenced</button><button data-m="anal" aria-pressed="'+(mMode==="anal")+'">How data is filtered</button></div>'+
+    '<div class="scroller" id="mscroll">'+METHODS[mMode].map(function(m){
+      return '<article class="mcard"><h4>'+esc(m.h)+'</h4><div class="scope2">'+esc(m.sc)+'</div><dl><dt class="p">Advantages</dt>'+m.p.map(function(x){return '<dd>'+esc(x)+'</dd>';}).join("")+'<dt class="m">Disadvantages</dt>'+m.m.map(function(x){return '<dd>'+esc(x)+'</dd>';}).join("")+'</dl></article>';
+    }).join("")+'</div><div class="swipe">Swipe for more</div>'+
+    '<div class="warnbox">'+esc(METHODS.lim)+'</div>'+
+    '<h3 id="qc">Bioinformatics specifications</h3><p class="muted" style="font-size:15px">From Table 4. Examples are for genome sequencing; each lab sets its own thresholds during validation. '+rr(14)+rr(15)+'</p>'+
+    '<div class="qc">'+QC.map(function(q,i){ return '<details><summary>'+esc(q.k)+'</summary><p>'+esc(q.v)+'</p>'+(q.ex?'<p class="ex">'+esc(q.ex)+'</p>':'')+'</details>'; }).join("")+'</div>';
+}
+$("#v-path").addEventListener("click", function(e){
+  var h = e.target.closest("button.head");
+  if(h){ var li = h.parentNode; var open = !li.classList.contains("open"); li.classList.toggle("open", open); h.setAttribute("aria-expanded", open); return; }
+  var t = e.target.closest("[data-t2]");
+  if(t){ t2Sel = +t.dataset.t2; var y0 = window.scrollY; var sl = $(".t2wrap").scrollLeft; renderPath(); $(".t2wrap").scrollLeft = sl; window.scrollTo(0,y0); return; }
+  var m = e.target.closest("[data-m]");
+  if(m){ mMode = m.dataset.m; var y = window.scrollY; renderPath(); window.scrollTo(0,y); }
+});
+$("#v-path").addEventListener("keydown", function(e){
+  var t = e.target.closest("[data-t2]");
+  if(t && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); t2Sel = +t.dataset.t2; renderPath(); var n = $('[data-t2="'+t2Sel+'"]'); if(n) n.focus(); }
+});
+
+/* ---------- REPORT ---------- */
+var fSel = null, hotState = [];
+function renderReport(){
+  var v = $("#v-report");
+  var html = '<h2>What to do with a finding</h2><p class="muted">Select the type of finding.</p><div class="fgrid">'+
+    FINDINGS.map(function(f){ return '<button class="fbtn" data-f="'+f.id+'" aria-pressed="'+(fSel===f.id)+'"><span class="sw '+f.c+'"></span><span>'+esc(f.l)+'</span></button>'; }).join("")+'</div><div id="fout"></div>'+
+    '<h3>Types of findings</h3><dl class="gloss">'+
+    '<dt>PF</dt><dd>Primary (diagnostic) finding. It relates to the reason for the test.</dd>'+
+    '<dt>IF</dt><dd>Incidental finding. Clinically relevant, not related to the referral, and not searched for.</dd>'+
+    '<dt>SF</dt><dd>Secondary finding. Not related to the referral, but actively searched for in a set gene list.</dd>'+
+    '<dt>RRF</dt><dd>Reproduction-related finding in the parents, for example both parents carry the same recessive disorder.</dd></dl>'+
+    '<p class="muted" style="font-size:15px">An IF can become a PF if the fetal phenotype develops later in pregnancy or after birth.</p>';
+  v.innerHTML = html;
+  renderFinding();
+}
+function renderFinding(){
+  var out = $("#fout"); if(!out) return;
+  var f = FINDINGS.filter(function(x){ return x.id===fSel; })[0];
+  if(!f){ out.innerHTML = ""; return; }
+  var html = '<div class="verdict '+f.c+'"><div class="tag">Action</div><h4>'+esc(f.v)+'</h4><ul>'+f.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul><div style="margin-top:10px">'+rrs(f.r)+'</div></div>';
+  if(f.hot){
+    html += '<div class="qcard"><h4>Hot VUS checklist</h4><div class="checklist">'+HOT.map(function(h,i){
+      return '<label class="'+(h.req?'req':'')+'"><input type="checkbox" data-h="'+i+'" '+(hotState[i]?'checked':'')+'><span>'+esc(h.t)+'</span></label>';
+    }).join("")+'</div><div class="meter" id="hotm"></div></div>';
+  }
+  out.innerHTML = html;
+  if(f.hot) hotMeter();
+}
+function hotMeter(){
+  var reqOk = HOT.every(function(h,i){ return !h.req || hotState[i]; });
+  var n = HOT.filter(function(h,i){ return !h.req && hotState[i]; }).length;
+  var m = $("#hotm"); if(!m) return;
+  if(reqOk && n>0){ m.style.background="var(--yes-soft)"; m.textContent = "All 3 requirements met, plus "+n+" criterion(s). You can consider reporting this VUS."; }
+  else if(!reqOk){ m.style.background="var(--no-soft)"; m.textContent = "Requirements not met. Do not report this VUS yet."; }
+  else { m.style.background="var(--warn-soft)"; m.textContent = "Requirements met, but no reporting criterion applies. As a rule, do not report."; }
+}
+$("#v-report").addEventListener("click", function(e){
+  var b = e.target.closest(".fbtn");
+  if(b){
+    fSel = b.dataset.f;
+    $$(".fbtn").forEach(function(x){ x.setAttribute("aria-pressed", x===b); });
+    renderFinding();
+    var o = $("#fout"); if(o && o.scrollIntoView) o.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto":"smooth", block:"start"});
+  }
+});
+$("#v-report").addEventListener("change", function(e){
+  if(e.target.matches("[data-h]")){ hotState[+e.target.dataset.h] = e.target.checked; hotMeter(); }
+});
+
+/* ---------- COUNSEL ---------- */
+var cMode = "pre", cScen = "all", cState = store.get("counsel2", {});
+function visibleGroups(){
+  return COUNSEL[cMode].filter(function(g){ return cMode==="pre" || cScen==="all" || g.sc==="all" || g.sc===cScen; });
+}
+function renderCounsel(){
+  var v = $("#v-counsel");
+  var groups = visibleGroups(), ids = [];
+  var body = groups.map(function(g){
+    var gi = COUNSEL[cMode].indexOf(g);
+    return '<h4 class="cg">'+esc(g.g)+'</h4><div class="checklist">'+g.i.map(function(t,j){
+      var id = cMode+"-"+gi+"-"+j; ids.push(id);
+      return '<label><input type="checkbox" data-k="'+id+'" '+(cState[id]?'checked':'')+'><span>'+esc(t)+'</span></label>';
+    }).join("")+'</div>';
+  }).join("");
+  var done = ids.filter(function(id){ return cState[id]; }).length;
+  v.innerHTML = '<h2>Counselling checklist</h2><p class="muted">Based on Table 1. The ticks stay on this device only. Do not enter patient details.</p>'+
+    '<div class="seg" role="group" aria-label="Session"><button data-c="pre" aria-pressed="'+(cMode==="pre")+'">Before the test</button><button data-c="post" aria-pressed="'+(cMode==="post")+'">After the result</button></div>'+
+    (cMode==="post" ? '<div class="chips" role="group" aria-label="Result type">'+SCEN.map(function(s){ return '<button class="chip" data-sc="'+s[0]+'" aria-pressed="'+(cScen===s[0])+'">'+esc(s[1])+'</button>'; }).join("")+'</div>' : '')+
+    '<div class="progress" aria-hidden="true"><i style="width:'+(ids.length?100*done/ids.length:0)+'%"></i></div><div class="mono muted">'+done+' of '+ids.length+' covered</div>'+
+    body+
+    '<div class="row"><button class="btn ghost" data-act="clear">Clear ticks</button></div>'+
+    '<div class="warnbox">Ideally a clinical geneticist or genetic counsellor leads the discussion. Counselling of low quality can decrease the validity of consent. '+rr(10)+rr(11)+rr(12)+'</div>';
+}
+$("#v-counsel").addEventListener("click", function(e){
+  var c = e.target.closest("[data-c]"); if(c){ cMode = c.dataset.c; renderCounsel(); return; }
+  var s = e.target.closest("[data-sc]"); if(s){ cScen = s.dataset.sc; var y = window.scrollY; renderCounsel(); window.scrollTo(0,y); return; }
+  var a = e.target.closest("[data-act='clear']");
+  if(a){ Object.keys(cState).forEach(function(k){ if(k.indexOf(cMode+"-")===0) delete cState[k]; }); store.set("counsel2", cState); renderCounsel(); }
+});
+$("#v-counsel").addEventListener("change", function(e){
+  if(e.target.matches("[data-k]")){
+    if(e.target.checked) cState[e.target.dataset.k] = true; else delete cState[e.target.dataset.k];
+    store.set("counsel2", cState);
+    var y = window.scrollY; renderCounsel(); window.scrollTo(0,y);
+  }
+});
+
+/* ---------- RECS ---------- */
+var rTheme = "all", rQuery = "", audit = store.get("audit", {});
+var SLAB = {1:"Met",2:"Partial",3:"Gap"};
+function themeName(id){ return (THEMES.filter(function(t){return t.id===id;})[0]||{}).name; }
+function renderRecs(){
+  var v = $("#v-recs");
+  v.innerHTML = '<h2>The 29 recommendations</h2><p class="muted">Search, filter, and mark each item for your own service. Marks stay on this device.</p>'+
+    '<input class="search" type="search" placeholder="Search, for example VUS, trio, consent" aria-label="Search recommendations" value="'+esc(rQuery)+'">'+
+    '<div class="chips" role="group" aria-label="Theme"><button class="chip" data-t="all" aria-pressed="'+(rTheme==="all")+'">All</button>'+
+    THEMES.map(function(t){ return '<button class="chip" data-t="'+t.id+'" aria-pressed="'+(rTheme===t.id)+'">'+esc(t.name)+'</button>'; }).join("")+'</div>'+
+    '<div id="auditbar"></div><div id="reclist"></div>'+
+    '<div class="row"><button class="btn ghost" data-act="export">Copy audit summary</button><button class="btn ghost" data-act="wipe">Clear marks</button></div><div id="expout"></div>';
+  renderAudit(); renderRecList();
+}
+function renderAudit(){
+  var c = {1:0,2:0,3:0};
+  Object.keys(audit).forEach(function(k){ if(c[audit[k]]!==undefined) c[audit[k]]++; });
+  var tot = RECS.length, un = tot - c[1]-c[2]-c[3];
+  $("#auditbar").innerHTML = '<div class="audit" role="img" aria-label="Audit: '+c[1]+' met, '+c[2]+' partial, '+c[3]+' gap, '+un+' not marked"><i class="a1" style="width:'+(100*c[1]/tot)+'%"></i><i class="a2" style="width:'+(100*c[2]/tot)+'%"></i><i class="a3" style="width:'+(100*c[3]/tot)+'%"></i></div>'+
+    '<div class="auditkey"><span>Met '+c[1]+'</span><span>Partial '+c[2]+'</span><span>Gap '+c[3]+'</span><span>Not marked '+un+'</span></div>';
+}
+function renderRecList(){
+  var q = rQuery.trim().toLowerCase();
+  var list = RECS.filter(function(r){
+    if(rTheme!=="all" && r.t!==rTheme) return false;
+    if(!q) return true;
+    var hay = (r.p+" "+(r.sub||[]).join(" ")+" "+themeName(r.t)+" r"+r.n).toLowerCase();
+    return q.split(/\s+/).every(function(w){ return hay.indexOf(w)>-1; });
+  });
+  $("#reclist").innerHTML = list.length ? list.map(function(r){
+    var s = audit[r.n]||0;
+    return '<article class="rec" id="rec-'+r.n+'"><header><span class="no">'+r.n+'</span><span class="th">'+esc(themeName(r.t))+'</span></header><p>'+esc(r.p)+'</p>'+
+      (r.sub?'<ul>'+r.sub.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>':'')+
+      '<div class="st" role="group" aria-label="Status for recommendation '+r.n+'">'+[1,2,3].map(function(k){ return '<button data-r="'+r.n+'" data-s="'+k+'" aria-pressed="'+(s===k)+'">'+SLAB[k]+'</button>'; }).join("")+'</div></article>';
+  }).join("") : '<p class="empty">No recommendation matches. Try another word, or select All.</p>';
+}
+$("#v-recs").addEventListener("input", function(e){ if(e.target.matches(".search")){ rQuery = e.target.value; renderRecList(); } });
+$("#v-recs").addEventListener("click", function(e){
+  var ch = e.target.closest(".chip");
+  if(ch){ rTheme = ch.dataset.t; $$(".chip").forEach(function(x){ x.setAttribute("aria-pressed", x===ch); }); renderRecList(); return; }
+  var sb = e.target.closest("[data-r][data-s]");
+  if(sb){
+    var n = sb.dataset.r, s = +sb.dataset.s;
+    if(audit[n]===s) delete audit[n]; else audit[n]=s;
+    store.set("audit", audit);
+    $$('[data-r="'+n+'"]').forEach(function(b){ b.setAttribute("aria-pressed", audit[n]===+b.dataset.s); });
+    renderAudit(); return;
+  }
+  var a = e.target.closest("[data-act]");
+  if(!a) return;
+  if(a.dataset.act==="wipe"){ audit = {}; store.set("audit", audit); renderAudit(); renderRecList(); $("#expout").innerHTML=""; }
+  if(a.dataset.act==="export"){
+    var lines = ["Prenatal genomic sequencing service audit (ESHG/ISPD 2026, doi:10.1038/s41431-026-02217-4)", ""];
+    RECS.forEach(function(r){ lines.push("R"+r.n+" ["+(audit[r.n]?SLAB[audit[r.n]]:"Not marked")+"] "+r.p.split(". ")[0].replace(/\.$/,"")+"."); });
+    var txt = lines.join("\n");
+    var done = function(ok){ $("#expout").innerHTML = ok ? '<p class="mono" style="margin-top:8px">Copied to clipboard.</p>' : '<textarea class="export" readonly aria-label="Audit summary">'+esc(txt)+'</textarea><p class="mono">Select the text and copy it.</p>'; };
+    try { navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); }); } catch(err){ done(false); }
+  }
+});
+
+/* ---------- cross links ---------- */
+document.addEventListener("click", function(e){
+  var r = e.target.closest(".recref");
+  if(!r) return;
+  var n = r.dataset.rec;
+  rTheme = "all"; rQuery = ""; renderRecs(); show("recs", true);
+  var el = $("#rec-"+n);
+  if(el){ el.scrollIntoView({block:"start"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+});
+
+/* ---------- theme ---------- */
+var theme = store.get("theme", null);
+function applyTheme(){ if(theme) document.documentElement.setAttribute("data-theme", theme); else document.documentElement.removeAttribute("data-theme"); }
+applyTheme();
+$("#themeBtn").addEventListener("click", function(){
+  var dark = theme ? theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  theme = dark ? "light" : "dark"; store.set("theme", theme); applyTheme();
+});
+
+renderHome(); renderCheck(); renderPath(); renderReport(); renderCounsel(); renderRecs();
+var start = store.get("tab", "home");
+show(TABS.some(function(t){return t[0]===start;}) ? start : "home", true);
+})();
+
+</script>
+</body>
+</html>
